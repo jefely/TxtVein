@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-0535">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-0538">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8040,7 +8040,6 @@ html[data-theme="alt1"] .vfb .vfb-input {
     font-size: calc(10px * var(--fs)); line-height: 1.5; letter-spacing: .04em; cursor: pointer;
   }
   .tv-deploy:hover, .tv-deploy:focus-visible { color: rgb(var(--accent-rgb)); outline: none; }  .tv-key, .tv-mini, .tv-filepick { position: relative; top: 0; left: -2px;
-  .tv-deploy-hint { margin: 2px 0 0 0; font-size: calc(10px * var(--fs)); letter-spacing: .04em; opacity: .72; }
     flex: 0 0 auto; align-self: center; margin-bottom: 0; padding: 0;
     border: 0; background: transparent; color: var(--fg); font-size: calc(10.5px * var(--fs)); line-height: 1;
     letter-spacing: .04em; cursor: pointer; }
@@ -45580,7 +45579,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
           <input id="addrInput" class="tv-mini-input tv-place-input" placeholder="本机地址" spellcheck="false" autocomplete="off">
           <span id="archiveGroup" hidden><button class="tv-key tv-pull" type="button" id="pullBtn">拉取</button><span class="tv-archive-sep">/</span><button class="tv-key tv-pull" type="button" id="pushBtn">推送</button><span class="tv-archive-label" id="archiveLabel">存档</span></span><button class="tv-deploy" id="deployBtn" type="button" hidden>部署核心</button>
         </div>
-        <div class="tv-deploy-hint" id="deployHint" hidden>已下载安装包，双击安装</div>
+        <div class="tv-msg" id="deployHint" hidden>已下载安装包，双击安装</div>
         <label class="tv-label is-open" for="pw" data-line="2"><span class="caret">›</span> 解锁账本</label>
         <div class="tv-field" data-line="2">
           <span class="tv-prompt">›</span>
