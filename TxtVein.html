@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-0524">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-0528">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8038,10 +8038,8 @@ html[data-theme="alt1"] .vfb .vfb-input {
     position: relative; top: 0; left: 0; flex: 0 0 auto; align-self: center;
     margin-left: 4px; padding: 0; border: 0; background: transparent; color: var(--fg);
     font-size: calc(10px * var(--fs)); line-height: 1.5; letter-spacing: .04em; cursor: pointer;
-    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
-    text-decoration-color: rgba(var(--accent-rgb), .5);
   }
-  .tv-deploy:hover, .tv-deploy:focus-visible { color: rgb(var(--accent-rgb)); text-decoration-color: rgb(var(--accent-rgb)); outline: none; }  .tv-key, .tv-mini, .tv-filepick { position: relative; top: 0; left: -2px;
+  .tv-deploy:hover, .tv-deploy:focus-visible { color: rgb(var(--accent-rgb)); outline: none; }  .tv-key, .tv-mini, .tv-filepick { position: relative; top: 0; left: -2px;
     flex: 0 0 auto; align-self: center; margin-bottom: 0; padding: 0;
     border: 0; background: transparent; color: var(--fg); font-size: calc(10.5px * var(--fs)); line-height: 1;
     letter-spacing: .04em; cursor: pointer; }
@@ -45895,7 +45893,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
       /* 「拉取存档」只给手机 + 核心模式：把核心的整份加密存档拉到本机库（D3 写盘路径只有一条）。
        * 电脑不需要——页面本身就是核心，或本机浏览器就是它自己。 */
       if (archiveGroup) archiveGroup.hidden = !(core && isPhoneLike());
-      if (deployBtn) deployBtn.hidden = SHELL || !isPublicPage() || !core;
+      if (deployBtn) deployBtn.hidden = SHELL || !isPublicPage() || !core || isPhoneLike();
     }
 
     function saveCore() {
@@ -46148,7 +46146,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
   /** 「部署核心」：点了就下载桌面核心安装包（公网页专用）。 */
   function initDeploy() {
     if (!deployBtn) return;
-    deployBtn.hidden = SHELL || !isPublicPage() || placeMode !== 'core';
+    deployBtn.hidden = SHELL || !isPublicPage() || placeMode !== 'core' || isPhoneLike();
     deployBtn.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
