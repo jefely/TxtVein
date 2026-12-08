@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-0137">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-0516">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7843,11 +7843,13 @@ html[data-theme="alt1"] .vfb .vfb-input {
 
   /* ===== 外框发光线 + 沿边流星 ===== */
   .tv-glow-frame {
-    position: absolute; inset: 1px; z-index: 50; pointer-events: none;
+    position: absolute; inset: 0; z-index: 50; pointer-events: none;
     border-radius: calc(var(--radius) - 1px); overflow: hidden;
     /* 最细外框：只留 1 设备像素的亮线，不再叠内/外发光（1.2 倍缩放下会变成 3–4 px 的灰带） */
     box-shadow: inset 0 0 0 calc(1px / var(--scale)) rgba(var(--accent-rgb), .24);
   }
+  /* 外框流光由 .orbit-a/.orbit-b 两条光带承担（从一对对角流到另一对再流回，2026-12-09）。 */
+
   /* 两条原始渐变流星，沿圆角矩形路径移动；光效仍是原来的亮头+渐淡尾。
    * 上下边用原生横条；左右边**不旋转**（rotate 90° 会让 1px 宽的光带被重新采样、
    * 发糊——用户 2026-12-05 实测“上下清晰、左右模糊”），换成原生竖条，方向由 .up/.left 决定。 */
@@ -8031,6 +8033,14 @@ html[data-theme="alt1"] .vfb .vfb-input {
    * 白主题用绿色高亮；绿主题整页都是绿，改用白色才跳得出来。 */
   .tv-field.tv-need input::placeholder { color: #00ff40; }
   html.tv-green .tv-field.tv-need input::placeholder { color: #ffffff; }
+  /* 公网页的「部署核心」：地址行里一个小描边按钮，点了就下载桌面核心安装包。 */
+  .tv-deploy {
+    position: relative; top: 0; left: 0; flex: 0 0 auto; align-self: center;
+    margin-left: 3px; padding: 1px 6px; border: 1px solid rgba(var(--accent-rgb), .45);
+    border-radius: 4px; background: transparent; color: var(--fg);
+    font-size: calc(10px * var(--fs)); line-height: 1.5; letter-spacing: .04em; cursor: pointer;
+  }
+  .tv-deploy:hover, .tv-deploy:focus-visible { border-color: rgb(var(--accent-rgb)); color: rgb(var(--accent-rgb)); outline: none; }
   .tv-key, .tv-mini, .tv-filepick { position: relative; top: 0; left: -2px;
     flex: 0 0 auto; align-self: center; margin-bottom: 0; padding: 0;
     border: 0; background: transparent; color: var(--fg); font-size: calc(10.5px * var(--fs)); line-height: 1;
@@ -45451,8 +45461,13 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     var r = normalizeCoreUrl(saved);
     if (r.ok) return r.base;
     var proto = (root.location && root.location.protocol) || '';
-    if (proto === 'http:' || proto === 'https:') return root.location.origin;
-    return '';
+    if (proto !== 'http:' && proto !== 'https:') return '';
+    var hn = (root.location && root.location.hostname) || '';
+    /* 本机 / 局域网打开时，同源就是核心；公网静态页（GitHub Pages 等）同源只是静态站，
+     * 默认指向本机核心 127.0.0.1:64207 （用户 2026-12-09：Pages 上核心地址变成了 jefely.github.io）。 */
+    if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(hn)) return root.location.origin;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(hn) || /\.local$/i.test(hn)) return root.location.origin;
+    return 'http://127.0.0.1:64207';
   }
 
   function setGateCss(enabled) {
@@ -45483,6 +45498,17 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     var vaultExists = false;
     var mode = 'lock';
     var placeMode = 'local';
+  /* 桌面壳（WPF/WebView2）注入的标记：有它就不分「本机 / 核心」，
+   * 账本位置由壳选的文件夹决定，页面只负责密码。 */
+  var SHELL = root.__TV_SHELL__ || null;
+  /* 不依赖注入的兜底：壳导航到 /app/?shell=1&vault=<路径> 时，页面自己认出来。 */
+  if (!SHELL) {
+    try {
+      var qs = new root.URLSearchParams(root.location.search || '');
+      if (qs.get('shell') === '1') SHELL = { vault: qs.get('vault') || '' };
+    } catch (e) { SHELL = null; }
+  }
+  if (SHELL) placeMode = 'core';
     var pendingPull = null;
     var pullBefore = null;
     var pullError = '';
@@ -45553,7 +45579,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
         <div class="tv-vaultdir-panel" id="addrPanel" data-line="1">
           <span class="tv-mark">›</span>
           <input id="addrInput" class="tv-mini-input tv-place-input" placeholder="本机地址" spellcheck="false" autocomplete="off">
-          <span id="archiveGroup" hidden><button class="tv-key tv-pull" type="button" id="pullBtn">拉取</button><span class="tv-archive-sep">/</span><button class="tv-key tv-pull" type="button" id="pushBtn">推送</button><span class="tv-archive-label" id="archiveLabel">存档</span></span>
+          <span id="archiveGroup" hidden><button class="tv-key tv-pull" type="button" id="pullBtn">拉取</button><span class="tv-archive-sep">/</span><button class="tv-key tv-pull" type="button" id="pushBtn">推送</button><span class="tv-archive-label" id="archiveLabel">存档</span></span><button class="tv-deploy" id="deployBtn" type="button" hidden>部署核心</button>
         </div>
         <label class="tv-label is-open" for="pw" data-line="2"><span class="caret">›</span> 解锁账本</label>
         <div class="tv-field" data-line="2">
@@ -45625,6 +45651,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     var msg = byId('msg');
     var pwdGo = byId('pwdGo');
     var addrRow = byId('addrRow');
+  var deployBtn = byId('deployBtn');
     var addrPanel = byId('addrPanel');
     var addrInput = byId('addrInput');
     var pullBtn = byId('pullBtn');
@@ -45823,8 +45850,38 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
       });
     }
 
+    /** 桌面壳里：账本地址后面多一个「选择」，点它让壳打开文件夹选择器。 */
+    function ensureShellPick() {
+      if (!SHELL || !addrPanel) return;
+      if (byId('shellPick')) return;
+      var btn = doc.createElement('button');
+      btn.id = 'shellPick';
+      btn.type = 'button';
+      btn.className = 'tv-key tv-pull';
+      btn.textContent = '选择';
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        try { root.chrome.webview.postMessage('pick-vault'); } catch (e) { /* 非壳环境 */ }
+      });
+      addrPanel.appendChild(btn);
+    }
+
     function paintPlace() {
       var core = placeMode === 'core';
+      if (SHELL) {
+        var grp = doc.querySelector('.tv-place-group');
+        if (grp) grp.hidden = true;
+        placeLocal.className = 'tv-place';
+        placeCore.className = 'tv-place';
+        addrInput.readOnly = true;
+        addrInput.placeholder = '账本文件夹';
+        addrInput.value = SHELL.vault || '';
+        ensureShellPick();
+        var pwLabel = doc.querySelector('label[for="pw"]');
+        if (pwLabel) pwLabel.innerHTML = '<span class="caret">›</span> 账本密码';
+        if (archiveGroup) archiveGroup.hidden = true;
+        return;
+      }
       placeLocal.className = 'tv-place' + (core ? '' : ' is-on');
       placeCore.className = 'tv-place' + (core ? ' is-on' : '');
       addrInput.readOnly = !core;
@@ -45838,6 +45895,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
       /* 「拉取存档」只给手机 + 核心模式：把核心的整份加密存档拉到本机库（D3 写盘路径只有一条）。
        * 电脑不需要——页面本身就是核心，或本机浏览器就是它自己。 */
       if (archiveGroup) archiveGroup.hidden = !(core && isPhoneLike());
+      if (deployBtn) deployBtn.hidden = SHELL || !isPublicPage();
     }
 
     function saveCore() {
@@ -45890,6 +45948,8 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
 
     /** 核心模式第二套：解锁核心（不是本机）。 */
     async function coreUnlock(enter) {
+      /* 桌面壳里没有「连接」这一步：密码对了就直接进账本。 */
+      if (SHELL) enter = true;
       if (busy) return;
       var base = coreBaseForAction(); if (!base) return;
       var p = pw.value;
@@ -45904,6 +45964,8 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
          * 想记账再点「进入核心」（enter===true 才 done(null)）。跨源仍跳 /ui。 */
         if (sameOrigin(base)) {
           root.__VEIN_ENGINE_HOST = base;
+        /* 桌面壳：解锁成功直接进核心自己的 /ui（版本历史/AED/对账完整），不再渲染单文件壳里的账本界面。 */
+        if (SHELL) { root.location.href = base + '/ui'; return; }
           if (enter === true) { done(null); return; }
           say('连接成功，可拉取/推送存档，或进入账本。');
           setBusy(false);
@@ -46072,7 +46134,28 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     }
 
     /* 手机判定：「拉取存档」只在窄屏/触摸设备上给（与 /login 的 phone 口径对齐）。 */
-    function isPhoneLike() {
+    /** 公网静态页（不是本机、也不是局域网）才显示「部署核心」。 */
+  function isPublicPage() {
+    var hn = (root.location && root.location.hostname) || '';
+    if (!hn) return false;
+    if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(hn)) return false;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(hn) || /\.local$/i.test(hn)) return false;
+    return true;
+  }
+
+  var DEPLOY_EXE_URL = 'TxtVein-Core-Setup.exe';
+
+  /** 「部署核心」：点了就下载桌面核心安装包（公网页专用）。 */
+  function initDeploy() {
+    if (!deployBtn) return;
+    deployBtn.hidden = SHELL || !isPublicPage();
+    deployBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      root.location.href = DEPLOY_EXE_URL;
+    });
+  }
+  function isPhoneLike() {
       try {
         var ua = String((root.navigator && root.navigator.userAgent) || '');
         if (/Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua)) return true;
@@ -46529,7 +46612,8 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     }
     /* 折叠/展开与 /login 同一套（用户 2026-12-08：账本地址、解锁核心在门的页面上收不起来）：
      * 点「账本地址」行（不是本机/核心按钮）折起地址线；点「解锁核心」行折起密码框。 */
-    if (addrRow && addrPanel) {
+    initDeploy();
+  if (addrRow && addrPanel) {
       addrRow.addEventListener('click', function (ev) {
         if (ev.target && ev.target.closest && ev.target.closest('button')) return;
         addrPanel.hidden = !addrPanel.hidden;
