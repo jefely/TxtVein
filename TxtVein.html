@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1953">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2016">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8022,7 +8022,7 @@ html[data-theme="alt1"] .vfb .vfb-input {
      横线直接用 .tv-field::after，不另画。 */
   .tv-pair { text-transform: none; gap: 0; }   /* 码紧跟在「配对码：」后面（用户：前面空的太多） */
   .tv-pair .tv-pair-tag { flex: 0 0 auto; letter-spacing: .06em; color: var(--fg); }
-  .tv-pair .tv-pair-code { flex: 1 1 auto; min-width: 0; margin-left: calc(1px * var(--fs)); letter-spacing: .22em; color: var(--fg); }   /* 再往左 3px（用户） */
+  .tv-pair .tv-pair-code { flex: 1 1 auto; min-width: 0; margin-left: calc(1px * var(--fs)); letter-spacing: .02em; color: var(--fg); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }   /* 核心地址（长）：不再按 6 位码拉开字距 */
   .tv-pair .tv-key { left: 0; }
 
   .tv-field input, .tv-mini-input { flex: 1 1 auto; min-width: 0; height: var(--row); border: 0;
