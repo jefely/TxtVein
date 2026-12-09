@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2057">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2110">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7719,8 +7719,21 @@ html[data-theme="alt1"] .vfb .vfb-input {
 html { --tv-bg: #06070A; }
 html.tv-a1 { --tv-bg: rgba(6, 7, 10, .66); }
 html.tv-a2 { --tv-bg: transparent; }
-/* 桌面壳里窗口按钮（最小化/最大化/关闭）浮在窗口最右上角，页面顶栏铺满到边，
- * 不为它们留空位（用户 2026-12-09：按钮放最外层，盖住右上角内容没关系）。 */
+/* 桌面壳里窗口按钮浮在窗口最右上角，页面顶栏铺满到边，不为它们留空位（用户 2026-12-09）。 */
+/* 窗口窄时顶栏菜单占太宽：自动收成左上角 ☰，点开才展开；窗口拉宽后菜单自动恢复（用户 2026-12-09）。 */
+.menu-burger { display: none; }
+@media (max-width: 720px) {
+  .menu-burger {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; margin-left: 2px;
+    background: transparent; border: 1px solid var(--line, rgba(255,255,255,.14));
+    border-radius: 6px; color: var(--text, #f8fafc); font-size: 18px; line-height: 1;
+    cursor: pointer; user-select: none;
+  }
+  .menu-burger:hover { background: rgba(148, 163, 184, .08); }
+  .top-menu { display: none; }
+  .top-menu.is-open { display: flex; flex-wrap: wrap; }
+}
 </style>
 <!-- D6：TxtVein 单文件门的样式直接来自 /login（build 抽取），放在最后保证门内不被壳样式覆盖；
      解锁后由 txtvein-gate.js 禁用整份样式，避免它的全局 html/body 规则影响编辑壳。 -->
@@ -8179,9 +8192,9 @@ html.tv-a2 { --tv-bg: transparent; }
    * 窗口窄于卡片+边距时自然退回自适应（用户 2026-12-08）。 */
   /* 所有窗口宽度都保持 360px 居中；窗口比卡片还窄时才退回自适应。
    * 用户 2026-12-09：窗口收窄不要自动全屏。手机档由 html.tv-phone 规则接管（specificity 更高）。
-   * 用户 2026-12-09 m01263：桌面窗口里登录界面铺满整个窗口（不再 360px 居中窄卡），
-   * 右上角 OPACITY / 窗口按钮就贴在窗口角上。 */
-  .tv-shell { top: 0; bottom: 0; left: 0; right: 0; width: auto; transform: none; border-radius: 0; }
+   * 用户 2026-12-09 m01380：登录界面限制尺寸——桌面上固定 360×720 居中；
+   * 进软件后窗口可自由缩放（账本页自适应）。 */
+  .tv-shell { top: 50%; left: 50%; right: auto; bottom: auto; width: 360px; height: 720px; transform: translate(-50%, -50%); border-radius: var(--radius); }
   /* 桌面窗口很矮时同理：卡片固定、内容区内部滚（用户 2026-12-08：整个登录框不要跟着滚）。
    * 这里也必须自己写居中（left:50% + translateX），否则会继承 min-width 段的 width:360
    * 又叠上 left:18px，卡片被挤到左边、再被 translateX 推出屏外。 */
@@ -56452,12 +56465,23 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
         },
       }, m.label));
     });
+    /* 用户 2026-12-09：窗口窄时顶栏菜单占太宽——窄窗自动收成左上角 ☰，点开/收起；
+     * 窗口拉宽后菜单自动恢复显示（媒体查询控制，见 template-rewrite.html）。 */
+    const burger = C.el('button', {
+      class: 'menu-burger', id: 'btn-menu', type: 'button',
+      title: '菜单', 'aria-label': '菜单', 'aria-expanded': 'false',
+    }, '\u2630');
+    burger.addEventListener('click', () => {
+      const open = menu.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
     const chip = migrateChip(dispatch);
+    /* 用户 2026-12-09：右上角「迁移到 v0.2」这类文字不需要；chip 保留引用但不挂到顶栏。 */
     const header = C.el('header', { class: 'topbar' }, [
       C.el('div', { class: 'brand' }, [C.el('span', { class: 'brand-mark' }, 'TXTVEIN')]),
+      burger,
       menu,
       C.el('div', { class: 'top-right' }, [
-        chip,
         veilButton(),
         C.el('button', {
           class: 'chip', id: 'btn-candidates', title: '未知节点候选', hidden: true, 'data-i18n': 'candidates',
