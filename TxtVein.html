@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2120">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2125">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7735,7 +7735,19 @@ html.tv-a2 { --tv-bg: transparent; }
   .menu-burger:hover i { opacity: .72; }
   .menu-burger i { display: block; width: 18px; height: 1px; background: currentColor; }
   .top-menu { display: none !important; }
-  .top-menu.is-open { display: flex !important; flex-wrap: wrap; }
+  /* 窄窗点 ☰ 后是下拉菜单（像 VSCode/文件菜单），不再把顶栏撑成两行（用户 2026-12-09）。 */
+  .top-menu.is-open {
+    display: flex !important;
+    position: absolute; top: 44px; left: 8px; right: auto;
+    flex-direction: column; flex-wrap: nowrap; gap: 2px;
+    min-width: 168px; padding: 6px;
+    background: var(--band, #0d0f13);
+    border: 1px solid var(--line, rgba(255,255,255,.14));
+    border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+    z-index: 40;
+  }
+  .top-menu.is-open .menu-btn { text-align: left; padding: 6px 10px; border-radius: 5px; }
+  .top-menu.is-open .menu-btn:hover { background: rgba(148, 163, 184, .1); }
 }
 </style>
 <!-- D6：TxtVein 单文件门的样式直接来自 /login（build 抽取），放在最后保证门内不被壳样式覆盖；
