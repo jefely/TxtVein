@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1131">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1924">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -45432,7 +45432,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
   /** 规范化成「核心根地址」：去掉 /nt、/gate、/ui、/login 与结尾斜杠。失败回 {ok:false,error}。 */
   function normalizeCoreUrl(raw) {
     var s = String(raw == null ? '' : raw).trim();
-    if (!s) return { ok: false, error: '先打开一次电脑核心的 /login' };
+    if (!s) return { ok: false, error: '先填电脑的核心地址（浏览器地址栏里那条，含端口）' };
     var u;
     try { u = new (root.URL)(s); } catch (e) {
       return { ok: false, error: '地址不完整（开头要写 http 或 https）' };
@@ -45462,10 +45462,11 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     if (proto !== 'http:' && proto !== 'https:') return '';
     var hn = (root.location && root.location.hostname) || '';
     /* 本机 / 局域网打开时，同源就是核心；公网静态页（GitHub Pages 等）同源只是静态站，
-     * 默认指向本机核心 127.0.0.1:64207 （用户 2026-12-09：Pages 上核心地址变成了 jefely.github.io）。 */
+     * 不猜地址——留空让用户填一次。猜 127.0.0.1 在手机上指的是手机自己（2026-12-09 实测：
+     * 默认值 127.0.0.1:64207 点连接必然 Failed to fetch）。 */
     if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(hn)) return root.location.origin;
     if (/^\d+\.\d+\.\d+\.\d+$/.test(hn) || /\.local$/i.test(hn)) return root.location.origin;
-    return 'http://127.0.0.1:64207';
+    return '';
   }
 
   function setGateCss(enabled) {
@@ -45913,7 +45914,10 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
       var timer = null;
       var opts = {
         method: 'POST',
-        credentials: 'include',
+        /* 同源核心：cookie 会话（SameSite=Strict 只在同站发）。
+         * 跨源（Pages 单文件页连局域网核心）：不带 cookie，核心用白名单 CORS 回包；
+         * 解锁成功后跳 /ui?ticket=… 换同站 cookie。 */
+        credentials: sameOrigin(base) ? 'include' : 'omit',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body || {}),
@@ -45971,7 +45975,10 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
           paintPlace();
           return;
         }
-        root.location.href = base + '/ui';
+        /* 跨源：直接跳核心 /ui 是跨站导航，SameSite=Strict 的会话 cookie 不会带，
+         * 核心会再显示登录页。用解锁时发的一次性 ticket 换同站 cookie。 */
+        var ticket = res.v && res.v.ticket;
+        root.location.href = base + '/ui' + (ticket ? '?ticket=' + encodeURIComponent(ticket) : '');
       } catch (e) {
         say((e && e.message) || '连接失败：局域网不通，或核心没开', 'bad');
         setBusy(false);
