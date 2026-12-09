@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2136">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2141">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7721,8 +7721,10 @@ html.tv-a1 { --tv-bg: rgba(6, 7, 10, .66); }
 html.tv-a2 { --tv-bg: transparent; }
 /* 用户 2026-12-09：窗口圆角（页面铺满窗口，圆角外透出桌面）。 */
 html, body { border-radius: 12px; overflow: hidden; }
-/* 用户 2026-12-09：顶栏 54 → 36（上面那条黑边太高），不随窗口宽度变。 */
-.topbar { height: 36px !important; min-height: 36px !important; flex-wrap: nowrap !important; }
+/* 用户 2026-12-09：顶栏 54 → 36（上面那条黑边太高），不随窗口宽度变；品牌字号也固定，
+ * 避免拖宽窗口时“TXT VEIN”字变大变小（editor.css 的窄屏规则会改它）。 */
+.topbar { height: 36px !important; min-height: 36px !important; flex-wrap: nowrap !important; gap: 10px !important; }
+.topbar .brand-mark { font-size: 13px !important; letter-spacing: .05em !important; }
 /* 桌面壳里窗口按钮浮在窗口最右上角，页面顶栏铺满到边，不为它们留空位（用户 2026-12-09）。 */
 /* 窗口窄时顶栏菜单占太宽：自动收成左上角 ☰，点开才展开；窗口拉宽后菜单自动恢复（用户 2026-12-09）。 */
 .menu-burger { display: none; }
