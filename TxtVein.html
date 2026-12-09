@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2127">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2129">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -56453,6 +56453,10 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
          * boot 不在时退回 dispatch，保证测试与早期调用不炸。 */
         on: {
           click: () => {
+            /* 用户 2026-12-09：点了菜单项要自动收起下拉（有时候不自动收拢）。 */
+            menu.classList.remove('is-open');
+            const b = document.getElementById('btn-menu');
+            if (b && b.setAttribute) b.setAttribute('aria-expanded', 'false');
             if (RW.boot && typeof RW.boot.menu === 'function') RW.boot.menu(m.id);
             else dispatch({ type: 'shell.menu', id: m.id });
           },
