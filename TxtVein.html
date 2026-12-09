@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1936">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1953">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -45909,7 +45909,8 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     }
 
     function coreBaseForAction() {
-      var r = normalizeCoreUrl(addrInput.value || coreBase());
+      /* 桌面壳：地址行显示的是账本文件夹，不是核心 URL；核心永远是页面所在的 127.0.0.1。 */
+      var r = normalizeCoreUrl(SHELL ? root.location.origin : (addrInput.value || coreBase()));
       if (!r.ok) { say(r.error, 'bad'); try { addrInput.focus(); } catch (e) { /* 忽略 */ } return ''; }
       saveCore();
       return r.base;
@@ -46094,6 +46095,9 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     }
 
     function paintMode(next, note) {
+      /* 桌面壳里没有「本机账本」：永远是「解锁核心」，不能走 local 分支的文案与 store
+       * （否则托盘入口解锁到的是浏览器缓存的 IndexedDB，用户 2026-12-09）。 */
+      if (SHELL) { setPlace('core'); if (note) say(note); return; }
       mode = next === 'setup' ? 'setup' : 'lock';
       var lock = mode === 'lock';
       placeMode = 'local';
