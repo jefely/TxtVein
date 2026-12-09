@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2110">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2113">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7731,8 +7731,8 @@ html.tv-a2 { --tv-bg: transparent; }
     cursor: pointer; user-select: none;
   }
   .menu-burger:hover { background: rgba(148, 163, 184, .08); }
-  .top-menu { display: none; }
-  .top-menu.is-open { display: flex; flex-wrap: wrap; }
+  .top-menu { display: none !important; }
+  .top-menu.is-open { display: flex !important; flex-wrap: wrap; }
 }
 </style>
 <!-- D6：TxtVein 单文件门的样式直接来自 /login（build 抽取），放在最后保证门内不被壳样式覆盖；
@@ -56439,7 +56439,11 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     if (VEIL[at]) de.classList.add(VEIL[at]);
   }
   function veilButton() {
-    const btn = C.el('button', { class: 'chip', id: 'btn-opacity', type: 'button', title: '背景透明度' }, 'OPACITY');
+    /* 用户 2026-12-09：右上角不要文字——OPACITY 改成图标 ◐（title 里说明），点一下切三档。 */
+    const btn = C.el('button', {
+      class: 'chip tv-veil-btn', id: 'btn-opacity', type: 'button',
+      title: '背景透明度：不透明 / 半透 / 全透',
+    }, '\u25D0');
     applyVeil(veilAt);
     btn.addEventListener('click', () => {
       veilAt = (veilAt + 1) % 3;
