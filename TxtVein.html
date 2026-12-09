@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2114">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-2118">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7719,18 +7719,22 @@ html[data-theme="alt1"] .vfb .vfb-input {
 html { --tv-bg: #06070A; }
 html.tv-a1 { --tv-bg: rgba(6, 7, 10, .66); }
 html.tv-a2 { --tv-bg: transparent; }
+/* 用户 2026-12-09：顶栏高度固定，不随窗口宽度变（原来窄窗会 flex-wrap 换行、height:auto 变高，
+ * 看起来像“最上面的边”在变宽变窄）。 */
+.topbar { height: 54px !important; min-height: 54px !important; flex-wrap: nowrap !important; }
 /* 桌面壳里窗口按钮浮在窗口最右上角，页面顶栏铺满到边，不为它们留空位（用户 2026-12-09）。 */
 /* 窗口窄时顶栏菜单占太宽：自动收成左上角 ☰，点开才展开；窗口拉宽后菜单自动恢复（用户 2026-12-09）。 */
 .menu-burger { display: none; }
-@media (max-width: 720px) {
+/* 窗口窄于 600px 才把顶栏菜单收成 ☰；600 以上完整显示（用户 2026-12-09：720 太早收）。 */
+@media (max-width: 600px) {
   .menu-burger {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; height: 30px; margin-left: 2px;
-    background: transparent; border: 1px solid var(--line, rgba(255,255,255,.14));
-    border-radius: 6px; color: var(--text, #f8fafc); font-size: 18px; line-height: 1;
-    cursor: pointer; user-select: none;
+    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 24px; height: 24px; padding: 0 3px; margin-left: 2px;
+    background: transparent; border: none; border-radius: 0;
+    cursor: pointer; color: var(--text, #f8fafc);
   }
-  .menu-burger:hover { background: rgba(148, 163, 184, .08); }
+  .menu-burger:hover i { opacity: .72; }
+  .menu-burger i { display: block; width: 18px; height: 1px; background: currentColor; }
   .top-menu { display: none !important; }
   .top-menu.is-open { display: flex !important; flex-wrap: wrap; }
 }
@@ -56462,7 +56466,12 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     const burger = C.el('button', {
       class: 'menu-burger', id: 'btn-menu', type: 'button',
       title: '菜单', 'aria-label': '菜单', 'aria-expanded': 'false',
-    }, '\u2630');
+    }, [
+      /* 用户 2026-12-09：不要按钮框、不要粗的 ☰ 字符——就三条 1px 细线。 */
+      C.el('i', { class: 'line' }),
+      C.el('i', { class: 'line' }),
+      C.el('i', { class: 'line' }),
+    ]);
     burger.addEventListener('click', () => {
       const open = menu.classList.toggle('is-open');
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
