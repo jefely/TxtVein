@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1924">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1936">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -45509,6 +45509,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
   }
   if (SHELL) placeMode = 'core';
     var pendingPull = null;
+    var pendingCoreTicket = null;
     var pullBefore = null;
     var pullError = '';
     var alive = true;
@@ -45516,6 +45517,11 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
     var fallCount = 0;
 
     setGateCss(true);
+    /* 从核心返回时页面可能来自 bfcache：解锁请求期间 setBusy(true) 禁用的表单要恢复，
+     * 否则「进入核心」点不动、密码框也改不了（2026-12-09 用户实测）。 */
+    try {
+      root.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) setBusy(false); });
+    } catch (e) { /* 老浏览器 */ }
     /* /login 在 <head> 里做的三件事：主题、手机判定、透明度（tv-a0/a1 由 initOpacity 补）。 */
     try {
       var theme = root.localStorage.getItem('tv-theme');
@@ -45963,22 +45969,29 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
         var res = await corePost(base, '/ui/unlock', { password: p });
         if (!res.v || !res.v.ok) { say((res.v && res.v.error) || '核心密码不对', 'bad'); setBusy(false); return; }
         say('已解锁核心。');
-        /* 同源：只标记「已连接」，不自动进账本（用户 2026-12-09：点连接不要进入账本）；
-         * 想记账再点「进入核心」（enter===true 才 done(null)）。跨源仍跳 /ui。 */
+        /* 用户 2026-12-09：点「连接」只标记已连接并提示，不要直接进账本；点「进入核心」才进。
+         * 同源就地 done(null)；跨源必须带 ticket（SameSite=Strict 的会话 cookie 不随跨站
+         * 导航发出，见 ui-ticket.cjs）。 */
         if (sameOrigin(base)) {
           root.__VEIN_ENGINE_HOST = base;
-        /* 桌面壳：解锁成功直接进核心自己的 /ui（版本历史/AED/对账完整），不再渲染单文件壳里的账本界面。 */
-        if (SHELL) { root.location.href = base + '/ui'; return; }
+          /* 桌面壳：解锁成功直接进核心自己的 /ui（版本历史/AED/对账完整）。 */
+          if (SHELL) { root.location.href = base + '/ui'; return; }
           if (enter === true) { done(null); return; }
-          say('连接成功，可拉取/推送存档，或进入账本。');
-          setBusy(false);
-          paintPlace();
-          return;
+        } else {
+          /* 跨源：记住 ticket，「进入核心」时再用它换同站 cookie（点「连接」不跳）。 */
+          pendingCoreTicket = { base: base, ticket: (res.v && res.v.ticket) || '' };
+          if (enter === true) {
+            var ticket = pendingCoreTicket.ticket;
+            pendingCoreTicket = null;
+            setBusy(false);   /* 让 bfcache 恢复后的表单仍可编辑 */
+            root.location.href = base + '/ui' + (ticket ? '?ticket=' + encodeURIComponent(ticket) : '');
+            return;
+          }
         }
-        /* 跨源：直接跳核心 /ui 是跨站导航，SameSite=Strict 的会话 cookie 不会带，
-         * 核心会再显示登录页。用解锁时发的一次性 ticket 换同站 cookie。 */
-        var ticket = res.v && res.v.ticket;
-        root.location.href = base + '/ui' + (ticket ? '?ticket=' + encodeURIComponent(ticket) : '');
+        say('连接成功，请点击「进入核心」。');
+        setBusy(false);
+        paintPlace();
+        return;
       } catch (e) {
         say((e && e.message) || '连接失败：局域网不通，或核心没开', 'bad');
         setBusy(false);
@@ -46037,7 +46050,18 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
       }
     }
 
-    function enterCore() { coreUnlock(true); }
+    function enterCore() {
+      var base = coreBaseForAction();
+      if (!base) return;
+      var t = pendingCoreTicket;
+      if (t && t.base === base && t.ticket) {
+        pendingCoreTicket = null;
+        setBusy(false);
+        root.location.href = base + '/ui?ticket=' + encodeURIComponent(t.ticket);
+        return;
+      }
+      coreUnlock(true);
+    }
 
     function setPlace(next) {
       var core = next === 'core';
