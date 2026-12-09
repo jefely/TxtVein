@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1111">
+<html lang="zh-CN" data-mode="text" data-kernel-hash="fb592cb3a40fc544e9a290b9159c4d1a79355432500d49fc2c52fb57fb9789c0" data-build="261209-1131">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TxtVein">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="apple-touch-icon" href="/ui/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>TxtVein</title>
 <style>/* 共享设计 token 层（单一事实来源）
  *
@@ -62549,7 +62549,7 @@ globalThis.VeinGate = __require("app/gate/gate.cjs");
 /* 可安装（PWA）：只在 HTTPS 且安全上下文时注册。SW 故意不缓存任何东西——页面由引擎按源码指纹重拼，
  * 缓存会造出第二版本；离线能力留给 /app/。file:// 与 http 回环不注册。 */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.isSecureContext) {
-  navigator.serviceWorker.register('/ui/sw.js', { scope: '/' }).catch(function () {});
+  navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
 }
 </script>
 </body>

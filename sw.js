@@ -1,5 +1,5 @@
 /* TxtVein PWA shell. Keep the single-file app available offline. */
-const CACHE = 'txtvein-shell-v2.8.2';
+const CACHE = 'txtvein-shell-v3.0.0';
 const SHELL = [
   './TxtVein.html',
   './manifest.webmanifest',
@@ -9,9 +9,13 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // 逐个缓存并吞掉单个失败：addAll 只要有一个 404 就让整次安装失败，
+    // 而安装失败 = 浏览器判定站点不可安装（manifest 写得再对也没用）。
+    await Promise.all(SHELL.map((url) => cache.add(url).catch(() => {})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
